@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0e0e13">
+<title>Formation Studio</title>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<style>
+:root{--bg:#0e0e13;--card:#191922;--card2:#23232f;--line:#2e2e3c;--txt:#f2f2f7;--mut:#9a9ab0;--acc:#ff4f8b;--acc2:#7b5cff;--ok:#3ddc97;--warn:#ffb020}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+button{font-family:inherit;cursor:pointer}
+#app{max-width:480px;margin:0 auto;min-height:100vh;position:relative}
+.screen{display:none;padding:14px 16px 28px}.screen.active{display:block}
+.brand{font-size:25px;font-weight:800;margin:6px 0 2px;letter-spacing:-.4px}
+.brand span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);font-size:13px;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.count-row{display:flex;align-items:center;justify-content:space-between}
+.count-row .lab{font-size:13px;color:var(--mut)}.count-row .lab b{display:block;color:var(--txt);font-size:16px;margin-bottom:2px}
+.stepper{display:flex;align-items:center;gap:10px}
+.rb{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:22px;line-height:1}
+.rb.sm{width:32px;height:32px;font-size:18px}
+.count{font-size:34px;font-weight:800;min-width:54px;text-align:center}
+input[type=range]{width:100%;accent-color:var(--acc);margin:12px 0 0}
+.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);padding:0 2px}
+.sec{font-size:15px;font-weight:700;margin:20px 2px 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sec small{color:var(--mut);font-weight:400;font-size:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.preset{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:7px;text-align:left;color:var(--txt)}
+.preset:active{transform:scale(.97)}
+.preset svg,.chip svg{width:100%;display:block}
+.preset .pn{font-size:13px;font-weight:700;padding:7px 4px 0}
+.preset .pd{font-size:11px;color:var(--mut);padding:2px 4px 3px;line-height:1.3}
+.eye{display:inline-block;font-size:10px;font-weight:700;color:var(--ok);background:#3ddc9718;border-radius:6px;padding:2px 6px;margin:4px 4px 2px}
+.saved{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:8px}
+.saved svg{width:74px;flex:none}
+.saved .t{flex:1;min-width:0}.saved .t b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.saved .t span{font-size:12px;color:var(--mut)}
+.del{background:none;border:none;color:var(--mut);font-size:20px;padding:6px 10px}
+.empty{color:var(--mut);font-size:13px;text-align:center;padding:14px;border:1px dashed var(--line);border-radius:14px}
+.ebar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.icon{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:22px;flex:none}
+.title-in{flex:1;min-width:0;background:transparent;border:1px solid transparent;border-radius:10px;color:var(--txt);font-size:17px;font-weight:700;padding:8px}
+.title-in:focus{outline:none;border-color:var(--line);background:var(--card)}
+.pill{border:none;border-radius:12px;padding:10px 16px;font-weight:700;font-size:14px;background:var(--card2);color:var(--txt)}
+.pill.acc{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff}
+.meta{display:flex;justify-content:space-between;align-items:center;margin:0 2px 10px;font-size:13px;color:var(--mut)}
+.meta b{color:var(--txt)}
+.stage-wrap{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px}
+.lbl{text-align:center;font-size:10px;letter-spacing:3px;color:var(--mut);padding:2px 0 6px}
+.lbl.aud{padding:6px 0 0;color:var(--acc);font-weight:700}
+#stage{width:100%;display:block;touch-action:none;user-select:none}
+.vis{margin-top:8px;border-radius:12px;padding:9px 12px;font-size:12.5px;font-weight:600;display:flex;gap:8px;align-items:center}
+.vis.ok{background:#3ddc9714;color:var(--ok);border:1px solid #3ddc9740}
+.vis.bad{background:#ffb02014;color:var(--warn);border:1px solid #ffb02040}
+.hint{font-size:12px;color:var(--mut);text-align:center;margin-top:8px;min-height:16px}
+.hint.swap{color:var(--acc);font-weight:700}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--txt);padding:8px 2px 6px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tool svg{width:20px;height:20px}
+.tool.on{border-color:var(--acc);color:var(--acc);background:#ff4f8b12}
+.strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.chip{flex:none;width:96px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:5px;color:var(--txt);font-size:11px;font-weight:600}
+.chip svg{margin-bottom:4px}
+.chip.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+#mask{position:fixed;inset:0;background:#0009;opacity:0;pointer-events:none;transition:.2s;z-index:16}
+#sheet{position:fixed;left:50%;bottom:0;width:100%;max-width:480px;transform:translate(-50%,105%);background:var(--card);border-radius:22px 22px 0 0;border-top:1px solid var(--line);padding:10px 18px 24px;transition:transform .25s ease;z-index:17;max-height:86vh;overflow:auto}
+body.sheet-open #mask{opacity:1;pointer-events:auto}
+body.sheet-open #sheet{transform:translate(-50%,0)}
+.grab{width:40px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 12px}
+#sheet h3{margin:0 0 6px;font-size:17px;display:flex;align-items:center;gap:10px}
+#sheet p.note{margin:0 0 12px;color:var(--mut);font-size:12.5px}
+.dot{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#111;flex:none}
+.tin{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;color:var(--txt);font-size:16px;padding:12px 14px}
+.tin:focus{outline:none;border-color:var(--acc)}
+.sw{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.sw button{width:34px;height:34px;border-radius:50%;border:3px solid transparent}
+.sw button.on{border-color:#fff}
+.row{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.row .tin{padding:9px 12px;font-size:15px}
+.wide{width:100%;margin-top:8px;padding:13px}
+#fv{width:100%;display:block;background:#0b0b10;border-radius:14px;border:1px solid var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.legend span{font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:3px 9px 3px 4px;display:inline-flex;align-items:center;gap:5px}
+.legend i{width:16px;height:16px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:9px;font-weight:800;color:#111}
+.legend span.hid{border-color:var(--warn);color:var(--warn)}
+.btn3d{width:100%;margin-top:10px;border:none;border-radius:14px;padding:13px;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(90deg,var(--acc),var(--acc2));display:flex;align-items:center;justify-content:center;gap:8px}
+#v3d{position:fixed;inset:0;z-index:15;background:#0b0b12;display:none}
+#v3d.open{display:block}
+#c3d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.v3top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(#0b0b12ee,#0b0b1200)}
+.v3top .tt{flex:1;min-width:0}.v3top b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v3top span{font-size:12px;color:var(--mut)}
+.v3top .pill{padding:8px 12px;font-size:13px}.v3top .pill.on{background:#fff;color:#111}
+.v3bot{position:absolute;left:12px;right:12px;bottom:14px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.v3seg{display:flex;gap:4px;background:#191922e6;border:1px solid var(--line);border-radius:14px;padding:4px;width:100%;max-width:440px}
+.v3seg button{flex:1;border:none;background:none;color:var(--mut);font-weight:700;font-size:12.5px;padding:10px 4px;border-radius:10px}
+.v3seg button.on{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff}
+.v3rot{display:none;color:#fff;font-weight:700}
+@media (orientation:portrait){.v3rot{display:inline}}
+@media (orientation:landscape) and (max-height:500px){.v3bot{flex-direction:row;justify-content:center;bottom:8px}.v3hint{display:none}.v3seg{max-width:380px}.v3top{padding:6px 12px}}
+.v3top,.v3bot,.v3hint,.v3vis{pointer-events:none} /* let fingers reach the 3D stage everywhere */
+.v3top button,.v3seg{pointer-events:auto}
+.v3hint{text-align:center;font-size:11.5px;color:var(--mut);background:#0b0b12aa;padding:4px 10px;border-radius:10px}
+#v3load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:14px;pointer-events:none}
+.v3vis{font-size:12px;font-weight:700;padding:5px 10px;border-radius:10px}
+.v3vis.ok{color:var(--ok);background:#3ddc9722}.v3vis.bad{color:var(--warn);background:#ffb02022}
+#saveCopy,.robar{display:none}
+body.ro #saveCopy{display:inline-block}body.ro #save,body.ro #back,body.ro .meta .stepper,body.ro .tools,body.ro #editor .sec,body.ro #strip{display:none}
+body.ro .robar{display:block;background:#7b5cff22;border:1px solid #7b5cff55;color:#cfc4ff;border-radius:12px;padding:9px 12px;font-size:12.5px;margin-bottom:10px}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#fff;color:#111;font-weight:700;font-size:13px;padding:10px 18px;border-radius:30px;opacity:0;transition:.25s;pointer-events:none;z-index:20;white-space:nowrap}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="home" class="screen active">
+    <div class="brand"><span>Formation</span> Studio</div>
+    <p class="sub">Stage positions where every dancer is seen</p>
+    <div class="card">
+      <div class="count-row">
+        <div class="lab"><b>Dancers</b>5 to 40</div>
+        <div class="stepper">
+          <button class="rb" id="hMinus">−</button>
+          <div class="count" id="hCount">5</div>
+          <button class="rb" id="hPlus">+</button>
+        </div>
+      </div>
+      <input type="range" id="hRange" min="5" max="40" value="5">
+      <div class="ticks"><span>5</span><span>10</span><span>20</span><span>30</span><span>40</span></div>
+    </div>
+    <div class="sec">Choose a formation <small>audience at the bottom</small></div>
+    <div class="grid2" id="presetGrid"></div>
+    <div class="sec">My saved formations <small id="savedCount"></small></div>
+    <div id="savedList"></div>
+  </section>
+
+  <section id="editor" class="screen">
+    <div class="ebar">
+      <button class="icon" id="back">‹</button>
+      <input class="title-in" id="title" maxlength="40">
+      <button class="icon" id="share" title="Send formation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button>
+      <button class="pill acc" id="save">Save</button>
+      <button class="pill acc" id="saveCopy">Save a copy</button>
+    </div>
+    <div class="robar">👀 Shared formation – view only. Tap a dot to see who · open the 3D view below.</div>
+    <div class="meta">
+      <span id="metaTxt"></span>
+      <div class="stepper">
+        <button class="rb sm" id="eMinus">−</button>
+        <b id="eCount" style="min-width:22px;text-align:center"></b>
+        <button class="rb sm" id="ePlus">+</button>
+      </div>
+    </div>
+    <div class="stage-wrap">
+      <div class="lbl">BACKSTAGE</div>
+      <svg id="stage" viewBox="0 0 1000 800"><g id="layer"></g></svg>
+      <div class="lbl aud">▼ AUDIENCE ▼</div>
+    </div>
+    <div class="vis" id="vis"></div>
+    <button class="btn3d" id="open3d"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>View in 3D</button>
+    <div class="hint" id="hint"></div>
+    <div class="tools">
+      <button class="tool" id="tUndo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>Undo</button>
+      <button class="tool" id="tSwap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>Swap</button>
+      <button class="tool" id="tFront"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Front view</button>
+      <button class="tool" id="tLabels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg><span>Dots</span></button>
+      <button class="tool" id="tList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M17 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg>Names</button>
+      <button class="tool" id="tSnap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>Snap</button>
+      <button class="tool" id="tReset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reset</button>
+      <button class="tool" id="tExport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Image</button>
+    </div>
+    <div class="sec">Change formation <small>names stay with each dancer</small></div>
+    <div class="strip" id="strip"></div>
+  </section>
+</div>
+<div id="mask"></div>
+<div id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
+<div id="v3d">
+  <canvas id="c3d"></canvas>
+  <div id="v3load">Loading 3D stage…</div>
+  <div class="v3top">
+    <button class="icon" id="v3close">‹</button>
+    <div class="tt"><b id="v3title"></b><span id="v3sub"></span></div>
+    <button class="pill on" id="v3names">Names</button>
+    <button class="pill" id="v3share" style="background:#25d366;color:#06240f">Share</button>
+  </div>
+  <div class="v3bot">
+    <span class="v3vis" id="v3vis"></span>
+    <div class="v3hint">☝ Swipe to rotate · 🤏 pinch to zoom · ✌ two fingers to move · tap a dancer to go close<span class="v3rot"><br>📱↻ Turn your phone sideways for a bigger view</span></div>
+    <div class="v3seg" id="v3seg">
+      <button data-v="angle" class="on">Top angle</button><button data-v="aud">Audience</button><button data-v="top">Top</button><button data-v="side">Side</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+/* Stage model: width 12 m (x 0..1), depth 9.6 m (y 0..0.8). y = 0.8 is the front edge (audience side). */
+const SW=12, D=0.8, BODY=0.42/SW, WIN=3/SW, DOT=17;
+const PAL=['#ff4f8b','#ffb703','#4cc9f0','#80ed99','#b388ff','#ff8c42','#ffffff','#ef476f','#06d6a0','#ffd6e0'];
+const DEF_COLOR='#ff4f8b';
+const minD=n=>n<=16?.075:n<=28?.062:.052;
+
+/* ---------- formation targets ---------- */
+function fillCounts(n,f){const a=[];let s=0,i=0;while(s<n){const c=Math.min(f(i++),n-s);a.push(c);s+=c}return a}
+// rows on interleaved lanes: every row is shifted so a dancer never stands straight behind the one in front
+function lanes(counts,o={}){const x0=o.x0??.06,x1=o.x1??.94,yF=o.yF??.72,yB=o.yB??.14;
+  const m=counts.length,C=Math.max(...counts),offs=m===1?[0]:m===2?[0,.5]:[0,.5,.25,.75],ext=m===1?0:m===2?.5:.75;
+  const s=C===1?.16:Math.min(o.smax??.17,(x1-x0)/(C-1+ext)),dy=m===1?0:Math.min(.17,(yF-yB)/(m-1));
+  const left=(x0+x1)/2-((C-1+ext)*s)/2,out=[];
+  counts.forEach((c,i)=>{const st=Math.floor((C-c)/2);for(let j=0;j<c;j++)out.push([left+(st+j+offs[i%offs.length])*s,yF-i*dy])});return out}
+// rows centred on each other (neighbouring rows differ by one, so they interleave naturally)
+function centred(counts,o={}){const yF=o.yF??.72,yB=o.yB??.14,m=counts.length,C=Math.max(...counts);
+  const s=C===1?.15:Math.min(.15,.86/(C-1)),dy=m===1?0:Math.min(.16,(yF-yB)/(m-1)),out=[];
+  counts.forEach((c,i)=>{for(let j=0;j<c;j++)out.push([.5+(j-(c-1)/2)*s,yF-i*dy])});return out}
+function plen(p){let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return L}
+function at(p,d){for(let i=1;i<p.length;i++){const l=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(d<=l||i===p.length-1){const t=l?Math.min(1,d/l):0;return[p[i-1][0]+(p[i][0]-p[i-1][0])*t,p[i-1][1]+(p[i][1]-p[i-1][1])*t]}d-=l}return p[0]}
+function sample(p,k){if(k<=0)return[];const L=plen(p);if(k===1)return[at(p,L/2)];const o=[];for(let i=0;i<k;i++)o.push(at(p,i*L/(k-1)));return o}
+// spread n dancers along polylines; add the next layer of lines only when needed
+function onPaths(layers,n){const md=minD(n)*.97;
+  for(let k=1;k<=layers.length;k++){const P=layers.slice(0,k).flat(),L=P.map(plen),cap=L.map(l=>Math.floor(l/md)+1);
+    if(cap.reduce((a,b)=>a+b,0)>=n||k===layers.length){const c=[];let rem=n,idx=0;
+      // fill the front layer of lines first, then the next, so shapes stay full and clean
+      for(let l=0;l<k;l++){const m=layers[l].length,lc=cap.slice(idx,idx+m);let t=l===k-1?rem:Math.min(rem,lc.reduce((a,b)=>a+b,0));
+        for(let j=0;j<m;j++){const v=Math.round(t/(m-j));c.push(v);t-=v;rem-=v}idx+=m}
+      return P.flatMap((p,i)=>sample(p,c[i]))}}}
+const arcLine=(cx,cy,r,a0,a1)=>{const p=[];for(let i=0;i<=40;i++){const a=a0+(a1-a0)*i/40;p.push([cx+r*Math.cos(a),cy-r*Math.sin(a)])}return p};
+const rowsFor=n=>n<=8?2:n<=15?3:n<=28?4:5;
+
+function window_(n){const R=rowsFor(n),c=Math.ceil(n/R);return lanes(fillCounts(n,()=>c))}
+function wedge(n){const k0=Math.max(1,Math.ceil((n-15)/6));return centred(fillCounts(n,i=>k0+i))}
+function openV(n){return onPaths([[[[.07,.74],[.5,.3],[.93,.74]]],[[[.16,.6],[.5,.16],[.84,.6]]]],n)}
+const arcW=(cy,r)=>{const a=Math.acos(Math.min(.999,.44/r));return arcLine(.5,cy,r,a,Math.PI-a)}; // full-width arc
+function amphi(n){return onPaths([[arcW(1.2,.7)],[arcW(1.02,.72)],[arcW(.84,.74)]],n).map(p=>[p[0],Math.min(.74,Math.max(.06,p[1]))])}
+function diagonal(n){const L=Math.max(1,Math.ceil(n/11));const ls=[];for(let j=0;j<L;j++){const dx=(j-(L-1)/2)*.3;ls.push([[[.2+dx,.14],[.74+dx,.72]]])}
+  return onPaths([ls.flat()],n).map(p=>[Math.min(.95,Math.max(.05,p[0])),p[1]])}
+function leadChorus(n){const L=n<10?1:n<20?2:3,lead=centred([L],{yF:.74});lead.forEach(p=>p[0]=.5+(p[0]-.5)*1.3);
+  const m=n-L,R=Math.max(1,Math.min(4,Math.ceil(m/8))),c=Math.ceil(m/R);return lead.concat(lanes(fillCounts(m,()=>c),{yF:.54,yB:.12}))}
+function wings(n){return onPaths([[[[.06,.3],[.4,.74]],[[.94,.3],[.6,.74]]],[[[.13,.14],[.43,.54]],[[.87,.14],[.57,.54]]]],n)}
+function threeGroups(n){const c=Math.ceil(n/3),s=Math.floor((n-c)/2),r=n-c-s,g=(k,o)=>{const R=k<=4?2:k<=9?3:4,cc=Math.ceil(k/R);return lanes(fillCounts(k,()=>cc),o)};
+  return g(s,{x0:.04,x1:.32,yF:.5,yB:.16}).concat(g(c,{x0:.36,x1:.64,yF:.74,yB:.38}),g(r,{x0:.68,x1:.96,yF:.5,yB:.16}))}
+function lines(n){const R=n<=20?2:3,c=Math.ceil(n/R);return lanes(fillCounts(n,()=>c),{yF:.7,yB:R===2?.5:.36})}
+function diamond(n){const a=[];let s=0,k=1,up=true,m=Math.ceil(Math.sqrt(n));while(s<n){const c=Math.min(k,n-s);a.push(c);s+=c;if(up&&k>=m)up=false;k+=up?1:-1;if(k<1)k=1}return centred(a,{yF:.74,yB:.1})}
+
+const PRESETS=[
+  {name:'Window',desc:'Staggered rows – the classic',fn:window_},
+  {name:'Wedge',desc:'Point to the front, lead in centre',fn:wedge},
+  {name:'Open V',desc:'Arms open to the audience',fn:openV},
+  {name:'Amphitheatre',desc:'Curve that wraps the audience',fn:amphi},
+  {name:'Diagonal',desc:'Lines from back-left to front',fn:diagonal},
+  {name:'Lead + Chorus',desc:'Soloists front, group behind',fn:leadChorus},
+  {name:'Wings',desc:'Two diagonals, open centre',fn:wings},
+  {name:'Three Groups',desc:'Left, centre (front), right',fn:threeGroups},
+  {name:'Wide Lines',desc:'2–3 long lines, offset gaps',fn:lines},
+  {name:'Diamond',desc:'Staggered diamond block',fn:diamond}];
+
+/* ---------- visibility ---------- */
+// A dancer is hidden when someone stands less than one body-width to the side, in front, within 3 m.
+const blocker=(a,b)=>{const dy=b.y-a.y;return dy>.02&&dy<WIN&&Math.abs(b.x-a.x)<BODY};
+function hiddenMap(ds){const m=new Map();ds.forEach((a,i)=>{const j=ds.findIndex((b,k)=>k!==i&&blocker(a,b));if(j>=0)m.set(i,j)});return m}
+// place dancers front-to-back, sliding each sideways (as little as possible) until nobody blocks them
+function makeVisible(pts,n){const md=minD(n)*.95,out=[];
+  pts.slice().sort((a,b)=>b[1]-a[1]||Math.abs(a[0]-.5)-Math.abs(b[0]-.5)).forEach(([x,y])=>{
+    y=Math.min(.75,Math.max(.05,y));let best=null;
+    const ok=(nx,ny)=>out.every(q=>Math.hypot(q[0]-nx,q[1]-ny)>=md&&!blocker({x:nx,y:ny},{x:q[0],y:q[1]})&&!blocker({x:q[0],y:q[1]},{x:nx,y:ny}));
+    // try a small sideways slide first; if the row is full, step a little further upstage (never forward)
+    for(const [dy,lim] of [[0,30],[-.025,30],[-.05,40],[-.08,50],[-.11,60],[0,240],[-.14,240],[-.18,240],[-.24,240],[-.3,240],[-.36,240],[-.44,240],[-.52,240],[.03,240],[.06,240],[.1,240],[.15,240],[.2,240]]){const ny=Math.max(.04,y+dy);
+      for(let step=0;step<=lim&&!best;step++)for(const sg of step?[1,-1]:[1]){const nx=x+sg*step*.004;if(nx<.035||nx>.965)continue;if(ok(nx,ny)){best=[nx,ny];break}}
+      if(best)break}
+    out.push(best||[x,y])});
+  return out}
+const cache={};
+function gen(pi,n){const k=pi+'-'+n;if(!cache[k]){const p=makeVisible(PRESETS[pi].fn(n),n);
+  cache[k]=p.sort((a,b)=>Math.round(b[1]*40)-Math.round(a[1]*40)||a[0]-b[0])}return cache[k].map(p=>p.slice())}
+const presetDancers=(pi,n)=>gen(pi,n).map((p,k)=>({no:k+1,name:'',color:DEF_COLOR,x:p[0],y:p[1]}));
+
+/* ---------- drawing ---------- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function txtCol(h){const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return(r*.299+g*.587+b*.114)>150?'#141419':'#ffffff'}
+const label=d=>d.name||('Dancer '+d.no);
+function stageSVG(ds,o={}){const th=o.thumb,R=th?24:DOT;let s=`<rect width="1000" height="800" rx="${th?46:20}" fill="#13131b"/>`;
+  if(!th){for(let x=50;x<1000;x+=50){const c=x===500;s+=`<line x1="${x}" y1="0" x2="${x}" y2="800" stroke="${c?'#4a4a66':x%100?'#1b1b25':'#262633'}" stroke-width="${c?3:2}"${c?' stroke-dasharray="14 10"':''}/>`}
+    for(let y=50;y<800;y+=50){const c=y===400;s+=`<line x1="0" y1="${y}" x2="1000" y2="${y}" stroke="${c?'#4a4a66':y%100?'#1b1b25':'#262633'}" stroke-width="${c?3:2}"${c?' stroke-dasharray="14 10"':''}/>`}
+    for(let k=-4;k<=4;k++)s+=`<text x="${500+k*100}" y="786" text-anchor="middle" font-size="20" fill="#6a6a85" font-family="system-ui,sans-serif">${Math.abs(k)}</text>`;
+  }else s+=`<line x1="500" y1="40" x2="500" y2="760" stroke="#2a2a38" stroke-width="6" stroke-dasharray="20 16"/>`;
+  s+=`<rect x="0" y="${th?770:792}" width="1000" height="${th?30:8}" fill="${th?'#ff4f8b33':'#ff4f8b'}"/>`;
+  const hid=o.hidden||new Map(),F='font-family="system-ui,Segoe UI,Roboto,sans-serif"';
+  ds.forEach((d,i)=>{const X=(d.x*1000).toFixed(1),Y=(d.y*1000).toFixed(1);s+=`<g transform="translate(${X},${Y})">`;
+    if(i===o.sel||i===o.swapA)s+=`<circle r="${R+11}" fill="none" stroke="${i===o.swapA?'#fff':'#ff4f8b'}" stroke-width="4"${i===o.swapA?' stroke-dasharray="8 6"':''}/>`;
+    if(hid.has(i))s+=`<circle r="${R+7}" fill="none" stroke="#ffb020" stroke-width="4"/>`;
+    s+=`<circle r="${R}" fill="${d.color}" stroke="#0b0b10" stroke-width="3"/>`;
+    if(!th&&o.labels==='num')s+=`<text y="${R+22}" text-anchor="middle" font-size="22" font-weight="800" fill="#d8d8e8" ${F}>${d.no}</text>`;
+    if(!th&&o.labels==='name'){const t=d.name||String(d.no);s+=`<text y="${R+21}" text-anchor="middle" font-size="19" font-weight="700" fill="#d8d8e8" ${F}>${esc(t.length>9?t.slice(0,8)+'…':t)}</text>`}
+    s+='</g>'});
+  if(o.sel!=null&&ds[o.sel]){const d=ds[o.sel],t=`${d.no} · ${label(d)}`,fs=42,w=t.length*fs*.58+96,h=76;
+    let bx=d.x*1000-w/2,by=d.y*1000-R-18-h;bx=Math.max(8,Math.min(992-w,bx));if(by<8)by=d.y*1000+R+18;
+    st.bub={x:bx/1000,y:by/1000,w:w/1000,h:h/1000};
+    s+=`<g><rect x="${bx}" y="${by}" width="${w}" height="${h}" rx="16" fill="#ffffff"/><circle cx="${bx+28}" cy="${by+h/2}" r="11" fill="${d.color}" stroke="#0003"/>
+      <text x="${bx+48}" y="${by+h/2+10}" font-size="${fs}" font-weight="800" fill="#141419" ${F}>${esc(t)}</text>
+      <text x="${bx+w-22}" y="${by+h/2+10}" text-anchor="middle" font-size="26" fill="#7b5cff" ${F}>✎</text></g>`}
+  return s}
+const thumb=ds=>`<svg viewBox="0 0 1000 800">${stageSVG(ds,{thumb:true})}</svg>`;
+
+/* audience (front) view: perspective from 6 m in front of the stage, eye 2.2 m high */
+function frontSVG(ds){const ppm=78,hz=34,eye=2.2,d0=6,hid=hiddenMap(ds);const sc=y=>d0/(d0+(D-y)*SW);
+  const gy=k=>hz+eye*ppm*k,fb=sc(0),W=1000,H=gy(1)+26;
+  let s=`<rect width="${W}" height="${H}" fill="#0b0b10"/><polygon points="${500-6*ppm},${gy(1)} ${500+6*ppm},${gy(1)} ${500+6*ppm*fb},${gy(fb)} ${500-6*ppm*fb},${gy(fb)}" fill="#17171f" stroke="#2e2e3c" stroke-width="2"/>
+  <line x1="${500-6*ppm}" y1="${gy(1)}" x2="${500+6*ppm}" y2="${gy(1)}" stroke="#ff4f8b" stroke-width="4"/>`;
+  ds.map((d,i)=>({d,i,k:sc(d.y)})).sort((a,b)=>a.k-b.k).forEach(({d,i,k})=>{const X=500+(d.x-.5)*SW*ppm*k,foot=gy(k),h=1.7*ppm*k,sh=.44*ppm*k,hr=.12*ppm*k,tc=txtCol(d.color),bad=hid.has(i);
+    s+=`<g data-i="${i}"><rect x="${X-sh/2}" y="${foot-h+2.1*hr}" width="${sh}" height="${h-2.1*hr}" rx="${sh*.35}" fill="${d.color}" stroke="${bad?'#ffb020':'#0b0b10'}" stroke-width="${bad?4:2.5}"/>
+      <circle cx="${X}" cy="${foot-h+hr}" r="${hr}" fill="${d.color}" stroke="${bad?'#ffb020':'#0b0b10'}" stroke-width="${bad?4:2.5}"/>
+      <text x="${X}" y="${foot-h*.55}" text-anchor="middle" font-size="${Math.max(9,hr*1.3)}" font-weight="800" fill="${tc}" font-family="system-ui,sans-serif">${d.no}</text></g>`});
+  return{svg:s,H}}
+
+/* ---------- state ---------- */
+const st={n:5,cur:null,labels:'dots',snap:false,swap:false,swapA:null,sel:null,undo:[],bub:null};
+const load=()=>{try{return JSON.parse(localStorage.getItem('fs_saved')||'[]')}catch(e){return[]}};
+const store=a=>localStorage.setItem('fs_saved',JSON.stringify(a));
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1800)}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));window.scrollTo(0,0)}
+
+/* ---------- home ---------- */
+function renderHome(){$('#hCount').textContent=st.n;$('#hRange').value=st.n;
+  $('#presetGrid').innerHTML=PRESETS.map((p,i)=>{const ds=presetDancers(i,st.n);const ok=!hiddenMap(ds).size;
+    return `<button class="preset" data-p="${i}">${thumb(ds)}<div class="pn">${p.name}</div><div class="pd">${p.desc}</div>${ok?'<span class="eye">👁 all visible</span>':''}</button>`}).join('');
+  const sv=load();$('#savedCount').textContent=sv.length?sv.length+' saved':'';
+  $('#savedList').innerHTML=sv.length?sv.map(f=>`<div class="saved" data-id="${f.id}">${thumb(f.dancers)}<div class="t"><b>${esc(f.title)}</b><span>${f.n} dancers · ${new Date(f.updated).toLocaleDateString()}</span></div><button class="del" data-del="${f.id}">×</button></div>`).join('')
+    :'<div class="empty">Nothing saved yet — pick a formation above to start.</div>'}
+function setHomeN(n){st.n=Math.max(5,Math.min(40,n));renderHome()}
+$('#hMinus').onclick=()=>setHomeN(st.n-1);$('#hPlus').onclick=()=>setHomeN(st.n+1);$('#hRange').oninput=e=>setHomeN(+e.target.value);
+$('#presetGrid').onclick=e=>{const b=e.target.closest('.preset');if(!b)return;const pi=+b.dataset.p;
+  st.cur={id:Date.now(),title:PRESETS[pi].name+' – '+st.n,n:st.n,preset:pi,dancers:presetDancers(pi,st.n)};openEditor()};
+$('#savedList').onclick=e=>{const del=e.target.closest('[data-del]');
+  if(del){if(confirm('Delete this formation?')){store(load().filter(f=>f.id!=del.dataset.del));renderHome()}return}
+  const it=e.target.closest('.saved');if(it){st.cur=JSON.parse(JSON.stringify(load().find(f=>f.id==it.dataset.id)));openEditor()}};
+
+/* ---------- editor ---------- */
+function openEditor(){st.undo=[];st.sel=null;st.swap=false;st.swapA=null;$('#title').value=st.cur.title;renderEditor();show('editor')}
+function drawStage(){const hid=hiddenMap(st.cur.dancers);st.bub=null;
+  $('#layer').innerHTML=stageSVG(st.cur.dancers,{labels:st.labels,sel:st.swap?null:st.sel,swapA:st.swapA,hidden:hid});
+  const v=$('#vis');if(!hid.size){v.className='vis ok';v.innerHTML=`👁 All ${st.cur.n} dancers can be seen from the audience`}
+  else{const ds=st.cur.dancers,list=[...hid].slice(0,3).map(([a,b])=>`<b>${esc(label(ds[a]))}</b> behind ${esc(label(ds[b]))}`).join(', ');
+    v.className='vis bad';v.innerHTML=`⚠ ${hid.size} hidden: ${list}${hid.size>3?'…':''}`}
+  const h=$('#hint');h.className='hint'+(st.swap?' swap':'');
+  h.textContent=st.ro?'Tap a dot to see who it is':st.swap?(st.swapA==null?'Swap: tap the first dancer':'Now tap the dancer to swap with'):'Tap a dot to see who · drag to move · drop on another dot to swap'}
+function renderEditor(){const c=st.cur;drawStage();
+  $('#metaTxt').innerHTML=`<b>${c.n}</b> dancers · ${PRESETS[c.preset].name}`;$('#eCount').textContent=c.n;
+  $('#tLabels span').textContent={dots:'Dots',num:'Numbers',name:'Names'}[st.labels];$('#tLabels').classList.toggle('on',st.labels!=='dots');
+  $('#tSnap').classList.toggle('on',st.snap);$('#tSwap').classList.toggle('on',st.swap);
+  $('#strip').innerHTML=PRESETS.map((p,i)=>`<button class="chip${i===c.preset?' on':''}" data-p="${i}">${thumb(presetDancers(i,c.n))}${p.name}</button>`).join('')}
+const snapshot=()=>{st.undo.push(JSON.stringify({n:st.cur.n,preset:st.cur.preset,dancers:st.cur.dancers}));if(st.undo.length>60)st.undo.shift()};
+$('#tUndo').onclick=()=>{const u=st.undo.pop();if(!u)return toast('Nothing to undo');Object.assign(st.cur,JSON.parse(u));st.sel=null;renderEditor()};
+$('#tLabels').onclick=()=>{st.labels={dots:'num',num:'name',name:'dots'}[st.labels];renderEditor()};
+$('#tSnap').onclick=()=>{st.snap=!st.snap;renderEditor();toast(st.snap?'Snap to grid on':'Snap to grid off')};
+$('#tSwap').onclick=()=>{st.swap=!st.swap;st.swapA=null;st.sel=null;renderEditor()};
+$('#tReset').onclick=()=>{applyPreset(st.cur.preset);toast('Positions reset')};
+$('#strip').onclick=e=>{const b=e.target.closest('.chip');if(b){applyPreset(+b.dataset.p);toast(PRESETS[+b.dataset.p].name+' – names kept')}};
+function applyPreset(pi){snapshot();const p=gen(pi,st.cur.n);st.cur.dancers.forEach((d,k)=>{d.x=p[k][0];d.y=p[k][1]});st.cur.preset=pi;st.sel=null;renderEditor()}
+function setCount(n){n=Math.max(5,Math.min(40,n));if(n===st.cur.n)return;snapshot();const p=gen(st.cur.preset,n),old=st.cur.dancers;
+  st.cur.dancers=p.map((q,k)=>({no:k+1,name:old[k]?old[k].name:'',color:old[k]?old[k].color:DEF_COLOR,x:q[0],y:q[1]}));st.cur.n=n;st.sel=null;renderEditor()}
+$('#eMinus').onclick=()=>setCount(st.cur.n-1);$('#ePlus').onclick=()=>setCount(st.cur.n+1);
+$('#title').oninput=e=>st.cur.title=e.target.value;
+$('#back').onclick=()=>{renderHome();show('home')};
+$('#save').onclick=()=>{const a=load(),c=st.cur;c.title=c.title.trim()||'Untitled';c.updated=Date.now();const i=a.findIndex(f=>f.id==c.id);
+  const copy=JSON.parse(JSON.stringify(c));if(i>=0)a[i]=copy;else a.unshift(copy);store(a);toast('Saved ✓')};
+function swapPos(a,b){const A=st.cur.dancers[a],B=st.cur.dancers[b];[A.x,B.x]=[B.x,A.x];[A.y,B.y]=[B.y,A.y];toast(`Swapped ${label(A)} ↔ ${label(B)}`)}
+
+/* touch: tap / drag / drop-to-swap */
+const svg=$('#stage');let drag=null;
+function svgPt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return[q.x/1000,q.y/1000]}
+function nearest(x,y,skip,max){let b=-1,bd=max;st.cur.dancers.forEach((d,i)=>{if(i===skip)return;const dd=Math.hypot(d.x-x,d.y-y);if(dd<bd){bd=dd;b=i}});return b}
+svg.addEventListener('pointerdown',e=>{const[x,y]=svgPt(e),b=st.bub;
+  if(b&&!st.swap&&!st.ro&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){editDancer(st.sel);return}
+  const i=nearest(x,y,-1,.045);if(i<0){if(st.sel!=null){st.sel=null;drawStage()}return}
+  const d=st.cur.dancers[i];drag={i,ox:d.x-x,oy:d.y-y,x0:d.x,y0:d.y,sx:e.clientX,sy:e.clientY,moved:false};svg.setPointerCapture(e.pointerId)});
+svg.addEventListener('pointermove',e=>{if(!drag||st.ro)return;if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<7)return;
+  if(!drag.moved){snapshot();drag.moved=true;st.sel=null}
+  const[x,y]=svgPt(e),d=st.cur.dancers[drag.i];let nx=x+drag.ox,ny=y+drag.oy;
+  if(st.snap){nx=Math.round(nx/.05)*.05;ny=Math.round(ny/.05)*.05}
+  d.x=Math.min(.975,Math.max(.025,nx));d.y=Math.min(.775,Math.max(.025,ny));drawStage()});
+svg.addEventListener('pointerup',()=>{if(!drag)return;const g=drag;drag=null;const d=st.cur.dancers[g.i];
+  if(g.moved){const t=nearest(d.x,d.y,g.i,.03);if(t>=0){const T=st.cur.dancers[t];d.x=T.x;d.y=T.y;T.x=g.x0;T.y=g.y0;toast(`Swapped ${label(d)} ↔ ${label(T)}`)}renderEditor();return}
+  if(st.swap){if(st.swapA==null){st.swapA=g.i}else if(st.swapA===g.i){st.swapA=null}else{snapshot();swapPos(st.swapA,g.i);st.swapA=null}drawStage();return}
+  if(st.sel===g.i){if(st.ro){st.sel=null;drawStage()}else editDancer(g.i)}else{st.sel=g.i;drawStage()}});
+svg.addEventListener('pointercancel',()=>{drag=null;renderEditor()});
+
+/* sheets */
+function openSheet(html){$('#sheetBody').innerHTML=html;document.body.classList.add('sheet-open')}
+function closeSheet(){document.body.classList.remove('sheet-open');renderEditor()}
+$('#mask').onclick=closeSheet;
+function editDancer(i){const d=st.cur.dancers[i];
+  openSheet(`<h3><span class="dot" id="dDot" style="background:${d.color};color:${txtCol(d.color)}">${d.no}</span>Dancer ${d.no}</h3>
+  <p class="note">Name and colour stay with this dancer in every formation.</p>
+  <input class="tin" id="dName" placeholder="Type name (e.g. Anu)" maxlength="18" value="${esc(d.name)}">
+  <div class="sw" id="dSw">${PAL.map(c=>`<button data-c="${c}" style="background:${c}" class="${c===d.color?'on':''}"></button>`).join('')}</div>
+  <button class="pill" id="dAll" style="width:100%">Use this colour for everyone</button>
+  <button class="pill acc wide" id="dDone">Done</button>`);
+  const inp=$('#dName');setTimeout(()=>inp.focus(),250);
+  inp.oninput=()=>{d.name=inp.value;drawStage()};inp.onkeydown=e=>{if(e.key==='Enter')closeSheet()};
+  $('#dSw').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;d.color=b.dataset.c;$('#dDot').style.background=d.color;
+    document.querySelectorAll('#dSw button').forEach(x=>x.classList.toggle('on',x===b));drawStage()};
+  $('#dAll').onclick=()=>{snapshot();st.cur.dancers.forEach(x=>x.color=d.color);toast('Colour applied to all')};
+  $('#dDone').onclick=closeSheet}
+$('#tList').onclick=()=>{openSheet(`<h3>Dancer names (${st.cur.n})</h3><p class="note">Number 1 is front-left in the current formation.</p>${st.cur.dancers.map((d,i)=>`<div class="row"><span class="dot" style="background:${d.color};color:${txtCol(d.color)}">${d.no}</span><input class="tin" data-i="${i}" placeholder="Name for dancer ${d.no}" maxlength="18" value="${esc(d.name)}"></div>`).join('')}<button class="pill acc wide" id="lDone">Done</button>`);
+  $('#sheetBody').oninput=e=>{const i=e.target.dataset.i;if(i!=null)st.cur.dancers[i].name=e.target.value};$('#lDone').onclick=closeSheet};
+$('#tFront').onclick=()=>{const ds=st.cur.dancers,hid=hiddenMap(ds),f=frontSVG(ds);
+  openSheet(`<h3>Front view – what the audience sees</h3><p class="note">${hid.size?`⚠ ${hid.size} dancer(s) are blocked (orange). Move them sideways into a gap.`:'👁 Every dancer has a clear line to the audience.'} Tap a figure to see the name.</p>
+  <svg id="fv" viewBox="0 0 1000 ${f.H}">${f.svg}</svg>
+  <div class="legend">${ds.map((d,i)=>`<span class="${hid.has(i)?'hid':''}"><i style="background:${d.color};color:${txtCol(d.color)}">${d.no}</i>${esc(label(d))}</span>`).join('')}</div>
+  <button class="pill acc wide" id="fDone">Close</button>`);
+  $('#fv').onclick=e=>{const g=e.target.closest('[data-i]');if(g)toast(`${ds[g.dataset.i].no} · ${label(ds[g.dataset.i])}`)};$('#fDone').onclick=closeSheet};
+
+/* ---------- picture of the formation (stage plan + name list, optional 3D view) ---------- */
+const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+async function buildPicture(snap3d){const c=st.cur,W=1080,cols=2,rows=Math.ceil(c.n/cols),listH=40+rows*44;
+  const stageH=Math.round((W-60)*0.8),img3d=snap3d?await loadImg(snap3d):null,h3d=img3d?Math.round((W-60)*img3d.height/img3d.width):0;
+  const H=150+stageH+(img3d?h3d+70:0)+listH+60;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  x.fillStyle='#0e0e13';x.fillRect(0,0,W,H);
+  x.fillStyle='#fff';x.font='800 46px system-ui,sans-serif';x.fillText(c.title||'Formation',30,70);
+  x.fillStyle='#9a9ab0';x.font='500 26px system-ui,sans-serif';x.fillText(`${c.n} dancers · ${PRESETS[c.preset].name} · audience at the bottom`,30,112);
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 800" width="${(W-60)*2}" height="${stageH*2}">${stageSVG(c.dancers,{labels:'name'})}</svg>`;
+  x.drawImage(await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)),30,140,W-60,stageH);
+  let y=140+stageH+30;
+  if(img3d){x.fillStyle='#9a9ab0';x.font='700 24px system-ui,sans-serif';x.fillText('3D VIEW',30,y+10);x.drawImage(img3d,30,y+30,W-60,h3d);y+=h3d+70}
+  x.fillStyle='#9a9ab0';x.font='700 24px system-ui,sans-serif';x.fillText('DANCERS',30,y+10);y+=40;
+  c.dancers.forEach((d,i)=>{const cx=30+(i%cols)*((W-60)/cols),cy=y+Math.floor(i/cols)*44;
+    x.fillStyle=d.color;x.beginPath();x.arc(cx+16,cy+12,16,0,Math.PI*2);x.fill();
+    x.fillStyle=txtCol(d.color);x.font='800 16px system-ui,sans-serif';x.textAlign='center';x.fillText(d.no,cx+16,cy+18);
+    x.fillStyle='#f2f2f7';x.font='600 24px system-ui,sans-serif';x.textAlign='left';x.fillText(label(d),cx+44,cy+21)});
+  return new Promise(ok=>cv.toBlob(ok,'image/png'))}
+const fileName=()=>(st.cur.title||'formation').replace(/[^\w\- ]+/g,'').trim()||'formation';
+function download(blob,name){const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+async function sharePicture(snap3d){toast('Making picture…');const blob=await buildPicture(snap3d),file=new File([blob],fileName()+'.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:st.cur.title,text:st.cur.title})}catch(e){}}
+  else{download(blob,file.name);toast('Picture saved')}}
+$('#tExport').onclick=()=>sharePicture(null);
+
+/* ---------- share link: the whole formation travels inside the link, so the receiver sees it (and the 3D view) with no account ---------- */
+const SHARE_BASE='https://sandilputhur.github.io/formation-studio/'; // address of the online viewer page; empty = this page's own address
+function packFormation(c){const o={v:1,t:c.title,p:c.preset,d:c.dancers.map(d=>[d.name,d.color.slice(1),Math.round(d.x*1000),Math.round(d.y*1000)])};
+  let s='';new TextEncoder().encode(JSON.stringify(o)).forEach(b=>s+=String.fromCharCode(b));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function unpackFormation(str){const s=atob(str.replace(/-/g,'+').replace(/_/g,'/'));const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(s,ch=>ch.charCodeAt(0))));
+  if(!o||!Array.isArray(o.d)||o.d.length<1||o.d.length>60)throw new Error('bad formation');
+  const num=(v,lo,hi)=>Math.min(hi,Math.max(lo,Number(v)||0));
+  const dancers=o.d.map((a,i)=>({no:i+1,name:String(a[0]||'').slice(0,18),color:/^[0-9a-f]{6}$/i.test(a[1])?'#'+a[1]:DEF_COLOR,x:num(a[2],0,1000)/1000,y:num(a[3],0,800)/1000}));
+  return{id:Date.now(),title:String(o.t||'Shared formation').slice(0,40),preset:PRESETS[o.p]?o.p|0:0,n:dancers.length,dancers}}
+const shareLink=()=>(SHARE_BASE||location.origin+location.pathname)+'#f='+packFormation(st.cur);
+const shareText=()=>`💃 ${st.cur.title||'Formation'} – ${st.cur.n} dancers\nTap to see the stage plan and 3D view:\n${shareLink()}`;
+function openShare(from3d){const local=!SHARE_BASE&&/^(localhost|127\.|\[::1\])/.test(location.hostname);
+  openSheet(`<h3>Send this formation</h3>
+  <p class="note">The link opens the stage plan and the 3D view with every name – nothing to install.</p>
+  <button class="pill wide" id="shWa" style="background:#25d366;color:#06240f">WhatsApp – send 3D link</button>
+  <button class="pill wide" id="shPic">Send picture${from3d?' (plan + this 3D view)':' (stage plan + names)'}</button>
+  <button class="pill wide" id="shMore">Share link with another app…</button>
+  <button class="pill wide" id="shCopy">Copy link</button>
+  ${local?'<p class="note" style="color:var(--warn);margin-top:12px">Preview mode: links point to this computer. They will work for others once the viewer page is online.</p>':''}`);
+  $('#shWa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(shareText()),'_blank');
+  $('#shPic').onclick=()=>sharePicture(from3d&&V3?V3.snapshot():null);
+  $('#shMore').onclick=async()=>{if(navigator.share){try{await navigator.share({title:st.cur.title,text:shareText()})}catch(e){}}else{await copyText(shareText());toast('Link copied')}};
+  $('#shCopy').onclick=async()=>{await copyText(shareLink());toast('Link copied')}}
+async function copyText(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}}
+$('#share').onclick=()=>openShare(false);
+
+/* 3D view (loaded on first use) */
+let V3=null,v3names=true;
+$('#open3d').onclick=async()=>{const c=st.cur,hid=hiddenMap(c.dancers);
+  $('#v3title').textContent=c.title||'Formation';$('#v3sub').textContent=`${c.n} dancers · ${PRESETS[c.preset].name}`;
+  const v=$('#v3vis');v.className='v3vis '+(hid.size?'bad':'ok');v.textContent=hid.size?`⚠ ${hid.size} hidden (orange ring)`:`👁 All ${c.n} visible`;
+  document.querySelectorAll('#v3seg button').forEach(b=>b.classList.toggle('on',b.dataset.v==='angle'));
+  $('.v3hint').style.opacity=1;$('#v3d').classList.add('open');$('#v3load').style.display='flex';
+  try{V3=V3||await import('./view3d.js');
+    V3.open3D({canvas:$('#c3d'),dancers:c.dancers,hidden:hid,names:v3names,view:'angle',
+      onPick:i=>{const d=c.dancers[i];V3.focusDancer(i);toast(`${d.no} · ${label(d)}`)},
+      onFree:()=>{document.querySelectorAll('#v3seg button').forEach(b=>b.classList.remove('on'));$('.v3hint').style.opacity=0}});
+    $('#v3load').style.display='none'}
+  catch(e){console.error(e);$('#v3load').textContent='3D could not start on this device';}};
+$('#v3close').onclick=()=>{if(V3)V3.close3D();$('#v3d').classList.remove('open')};
+// keyboard (for tablets/PC): arrows / WASD move, Q E turn, + - zoom, R F up/down
+const KEYS={ArrowUp:'fwd',w:'fwd',ArrowDown:'back',s:'back',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',q:'rotL',e:'rotR','+':'in','=':'in','-':'out',r:'rise',f:'sink'};
+document.addEventListener('keydown',e=>{if(!V3||!$('#v3d').classList.contains('open'))return;const a=KEYS[e.key]||KEYS[e.key.toLowerCase()];if(a){e.preventDefault();V3.hold(a)}});
+document.addEventListener('keyup',()=>V3&&V3.hold(null));
+$('#v3share').onclick=()=>openShare(true);
+$('#v3names').onclick=()=>{v3names=!v3names;$('#v3names').classList.toggle('on',v3names);if(V3)V3.setNames(v3names)};
+$('#v3seg').onclick=e=>{const b=e.target.closest('[data-v]');if(!b||!V3)return;document.querySelectorAll('#v3seg button').forEach(x=>x.classList.toggle('on',x===b));V3.setView(b.dataset.v)};
+
+$('#saveCopy').onclick=()=>{const a=load(),c=JSON.parse(JSON.stringify(st.cur));c.id=Date.now();c.updated=Date.now();a.unshift(c);store(a);
+  st.ro=false;document.body.classList.remove('ro');history.replaceState(null,'',location.pathname);st.cur=c;$('#title').readOnly=false;renderEditor();toast('Saved to My formations ✓')};
+function openShared(){const m=location.hash.match(/^#f=([\w-]+)/);if(!m)return false;
+  try{st.cur=unpackFormation(m[1])}catch(e){toast('This link is damaged');return false}
+  st.ro=true;st.labels='name';document.body.classList.add('ro');$('#title').readOnly=true;openEditor();return true}
+renderHome();openShared();
+window.addEventListener('hashchange',openShared);
+</script>
+</body>
+</html>
