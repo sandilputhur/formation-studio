@@ -7,12 +7,12 @@
 <title>Formation Studio</title>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <style>
-:root{--bg:#0e0e13;--card:#191922;--card2:#23232f;--line:#2e2e3c;--txt:#f2f2f7;--mut:#9a9ab0;--acc:#ff4f8b;--acc2:#7b5cff;--ok:#3ddc97;--warn:#ffb020}
+:root{--st:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));--sb:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));--bg:#0e0e13;--card:#191922;--card2:#23232f;--line:#2e2e3c;--txt:#f2f2f7;--mut:#9a9ab0;--acc:#ff4f8b;--acc2:#7b5cff;--ok:#3ddc97;--warn:#ffb020}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
 button{font-family:inherit;cursor:pointer}
 #app{max-width:480px;margin:0 auto;min-height:100vh;position:relative}
-.screen{display:none;padding:14px 16px 28px}.screen.active{display:block}
+.screen{display:none;padding:calc(14px + var(--st)) 16px calc(28px + var(--sb))}.screen.active{display:block}
 .brand{font-size:25px;font-weight:800;margin:6px 0 2px;letter-spacing:-.4px}
 .brand span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{color:var(--mut);font-size:13px;margin:0 0 16px}
@@ -67,7 +67,7 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:12px 0 0}
 .chip svg{margin-bottom:4px}
 .chip.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
 #mask{position:fixed;inset:0;background:#0009;opacity:0;pointer-events:none;transition:.2s;z-index:16}
-#sheet{position:fixed;left:50%;bottom:0;width:100%;max-width:480px;transform:translate(-50%,105%);background:var(--card);border-radius:22px 22px 0 0;border-top:1px solid var(--line);padding:10px 18px 24px;transition:transform .25s ease;z-index:17;max-height:86vh;overflow:auto}
+#sheet{position:fixed;left:50%;bottom:0;width:100%;max-width:480px;transform:translate(-50%,105%);background:var(--card);border-radius:22px 22px 0 0;border-top:1px solid var(--line);padding:10px 18px calc(24px + var(--sb));transition:transform .25s ease;z-index:17;max-height:86vh;overflow:auto}
 body.sheet-open #mask{opacity:1;pointer-events:auto}
 body.sheet-open #sheet{transform:translate(-50%,0)}
 .grab{width:40px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 12px}
@@ -91,17 +91,17 @@ body.sheet-open #sheet{transform:translate(-50%,0)}
 #v3d{position:fixed;inset:0;z-index:15;background:#0b0b12;display:none}
 #v3d.open{display:block}
 #c3d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.v3top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(#0b0b12ee,#0b0b1200)}
+.v3top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:calc(12px + var(--st)) 14px 12px;background:linear-gradient(#0b0b12ee,#0b0b1200)}
 .v3top .tt{flex:1;min-width:0}.v3top b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v3top span{font-size:12px;color:var(--mut)}
 .v3top .pill{padding:8px 12px;font-size:13px}.v3top .pill.on{background:#fff;color:#111}
-.v3bot{position:absolute;left:12px;right:12px;bottom:14px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.v3bot{position:absolute;left:12px;right:12px;bottom:calc(14px + var(--sb));display:flex;flex-direction:column;gap:8px;align-items:center}
 .v3seg{display:flex;gap:4px;background:#191922e6;border:1px solid var(--line);border-radius:14px;padding:4px;width:100%;max-width:440px}
 .v3seg button{flex:1;border:none;background:none;color:var(--mut);font-weight:700;font-size:12.5px;padding:10px 4px;border-radius:10px}
 .v3seg button.on{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff}
 .v3rot{display:none;color:#fff;font-weight:700}
 @media (orientation:portrait){.v3rot{display:inline}}
-@media (orientation:landscape) and (max-height:500px){.v3bot{flex-direction:row;justify-content:center;bottom:8px}.v3hint{display:none}.v3seg{max-width:380px}.v3top{padding:6px 12px}}
+@media (orientation:landscape) and (max-height:500px){.v3bot{flex-direction:row;justify-content:center;bottom:8px}.v3hint{display:none}.v3seg{max-width:380px}.v3top{padding:calc(6px + var(--st)) 12px 6px}}
 .v3top,.v3bot,.v3hint,.v3vis{pointer-events:none} /* let fingers reach the 3D stage everywhere */
 .v3top button,.v3seg{pointer-events:auto}
 .v3hint{text-align:center;font-size:11.5px;color:var(--mut);background:#0b0b12aa;padding:4px 10px;border-radius:10px}
@@ -111,7 +111,7 @@ body.sheet-open #sheet{transform:translate(-50%,0)}
 #saveCopy,.robar{display:none}
 body.ro #saveCopy{display:inline-block}body.ro #save,body.ro #back,body.ro .meta .stepper,body.ro .tools,body.ro #editor .sec,body.ro #strip{display:none}
 body.ro .robar{display:block;background:#7b5cff22;border:1px solid #7b5cff55;color:#cfc4ff;border-radius:12px;padding:9px 12px;font-size:12.5px;margin-bottom:10px}
-#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#fff;color:#111;font-weight:700;font-size:13px;padding:10px 18px;border-radius:30px;opacity:0;transition:.25s;pointer-events:none;z-index:20;white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:calc(30px + var(--sb));transform:translateX(-50%);background:#fff;color:#111;font-weight:700;font-size:13px;padding:10px 18px;border-radius:30px;opacity:0;transition:.25s;pointer-events:none;z-index:20;white-space:nowrap}
 #toast.show{opacity:1}
 </style>
 </head>
@@ -504,6 +504,9 @@ function openShared(){const m=location.hash.match(/^#f=([\w-]+)/);if(!m)return f
   try{st.cur=unpackFormation(m[1])}catch(e){toast('This link is damaged');return false}
   st.ro=true;st.labels='name';document.body.classList.add('ro');$('#title').readOnly=true;openEditor();return true}
 renderHome();openShared();
+/* safety net: if this phone doesn't report its status-bar height, leave a standard gap so nothing sits under the clock/battery */
+if(NATIVE)setTimeout(()=>{const t=document.createElement('div');t.style.cssText='position:fixed;top:0;height:var(--st);width:1px;visibility:hidden';document.body.appendChild(t);
+  if(t.offsetHeight<4)document.documentElement.style.setProperty('--safe-area-inset-top','32px');t.remove()},300);
 /* Android back button: close whatever is open, step back, then leave the app */
 if(NATIVE&&P('App'))P('App').addListener('backButton',()=>{
   if(document.body.classList.contains('sheet-open'))return closeSheet();
