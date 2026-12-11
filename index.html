@@ -436,7 +436,16 @@ async function buildPicture(snap3d){const c=st.cur,W=1080,cols=2,rows=Math.ceil(
   return new Promise(ok=>cv.toBlob(ok,'image/png'))}
 const fileName=()=>(st.cur.title||'formation').replace(/[^\w\- ]+/g,'').trim()||'formation';
 function download(blob,name){const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-async function sharePicture(snap3d){toast('Making picture…');const blob=await buildPicture(snap3d),file=new File([blob],fileName()+'.png',{type:'image/png'});
+/* inside the Android app: use the phone's own share menu (WhatsApp, Gallery, etc.) */
+const NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+const P=n=>NATIVE&&Capacitor.Plugins[n];
+const blobToB64=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.readAsDataURL(b)});
+async function nativeSharePicture(blob){const name=fileName().replace(/\s+/g,'_')+'.png';
+  const w=await P('Filesystem').writeFile({path:name,data:await blobToB64(blob),directory:'CACHE'});
+  await P('Share').share({title:st.cur.title,text:st.cur.title,files:[w.uri],dialogTitle:'Send formation picture'})}
+async function sharePicture(snap3d){toast('Making picture…');const blob=await buildPicture(snap3d);
+  if(NATIVE){try{await nativeSharePicture(blob)}catch(e){if(!/cancel/i.test(e&&e.message))toast('Could not share picture')}return}
+  const file=new File([blob],fileName()+'.png',{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:st.cur.title,text:st.cur.title})}catch(e){}}
   else{download(blob,file.name);toast('Picture saved')}}
 $('#tExport').onclick=()=>sharePicture(null);
@@ -460,9 +469,9 @@ function openShare(from3d){const local=!SHARE_BASE&&/^(localhost|127\.|\[::1\])/
   <button class="pill wide" id="shMore">Share link with another app…</button>
   <button class="pill wide" id="shCopy">Copy link</button>
   ${local?'<p class="note" style="color:var(--warn);margin-top:12px">Preview mode: links point to this computer. They will work for others once the viewer page is online.</p>':''}`);
-  $('#shWa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(shareText()),'_blank');
+  $('#shWa').onclick=()=>{const u='https://wa.me/?text='+encodeURIComponent(shareText());if(NATIVE)location.href=u;else window.open(u,'_blank')};
   $('#shPic').onclick=()=>sharePicture(from3d&&V3?V3.snapshot():null);
-  $('#shMore').onclick=async()=>{if(navigator.share){try{await navigator.share({title:st.cur.title,text:shareText()})}catch(e){}}else{await copyText(shareText());toast('Link copied')}};
+  $('#shMore').onclick=async()=>{if(NATIVE){try{await P('Share').share({title:st.cur.title,text:shareText(),dialogTitle:'Send formation link'})}catch(e){}return}if(navigator.share){try{await navigator.share({title:st.cur.title,text:shareText()})}catch(e){}}else{await copyText(shareText());toast('Link copied')}};
   $('#shCopy').onclick=async()=>{await copyText(shareLink());toast('Link copied')}}
 async function copyText(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}}
 $('#share').onclick=()=>openShare(false);
@@ -495,6 +504,12 @@ function openShared(){const m=location.hash.match(/^#f=([\w-]+)/);if(!m)return f
   try{st.cur=unpackFormation(m[1])}catch(e){toast('This link is damaged');return false}
   st.ro=true;st.labels='name';document.body.classList.add('ro');$('#title').readOnly=true;openEditor();return true}
 renderHome();openShared();
+/* Android back button: close whatever is open, step back, then leave the app */
+if(NATIVE&&P('App'))P('App').addListener('backButton',()=>{
+  if(document.body.classList.contains('sheet-open'))return closeSheet();
+  if($('#v3d').classList.contains('open'))return $('#v3close').click();
+  if($('#editor').classList.contains('active')&&!st.ro)return $('#back').click();
+  P('App').exitApp()});
 window.addEventListener('hashchange',openShared);
 </script>
 </body>
